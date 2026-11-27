@@ -1,9 +1,12 @@
+import numpy as np
 import osmnx as ox
-from fastmm import MatchErrorCode, Network, Trajectory
+import pandas as pd
+from fastmm import FastMapMatch, MatchErrorCode, Network, Trajectory, TransitionMode
 from pyproj import Transformer
 from shapely.geometry import LineString
-import numpy as np
 
+from thnitek.porto_trips import parse_polyline
+from thnitek.road_graph import load_road_graph
 
 #Reproject the graph to its local UTM zone so all distances are in metres."""
 def project_road_graph(road_graph):
@@ -114,3 +117,33 @@ def straight_line_speeds_kmh(trajectory):
     xyt = np.array(trajectory.to_xyt_tuples())
     step_lengths_m = np.hypot(*np.diff(xyt[:, :2], axis=0).T)
     return step_lengths_m / np.diff(xyt[:, 2]) * 3.6
+
+MATCHING_PARAMETERS = {"max_candidates": 8, "candidate_search_radius": 50, "gps_error": 20}
+MIN_STEP_M = 15
+MAX_ROUTE_DISTANCE_BETWEEN_POINTS_M = 1000
+
+
+#Load a road graph and get everything needed to match trips on it.
+def prepare_matching(road_graph_path, ubodt_cache_dir):
+    projected_graph = project_road_graph(load_road_graph(road_graph_path))
+    network, edge_keys = build_matching_network(projected_graph)
+    matcher = FastMapMatch(network, TransitionMode.SHORTEST,
+                           max_distance_between_candidates=MAX_ROUTE_DISTANCE_BETWEEN_POINTS_M,
+                           cache_dir=ubodt_cache_dir)
+    return projected_graph, network, edge_keys, matcher, create_lonlat_to_graph_transformer(projected_graph)
+
+
+#Match a batch of trips and return one row per plausible complete edge traversal
+def match_trips_to_edge_labels(trips, matcher, transformer, edge_keys, gps_interval_seconds):
+    rows = []
+    for trip in trips.itertuples():
+        trajectory = to_projected_trajectory(parse_polyline(trip.POLYLINE), trip.TIMESTAMP,
+                                             gps_interval_seconds, transformer, MIN_STEP_M)
+        result = matcher.match(trajectory, **MATCHING_PARAMETERS)
+        for edge_id, entry_time, exit_time, is_plausible in extract_complete_edge_traversals(result):
+            if is_plausible:
+                u, v, key = edge_keys[edge_id]
+                rows.append((trip.TRIP_ID, u, v, key, entry_time, exit_time - entry_time))
+    labels = pd.DataFrame(rows, columns=["trip_id", "u", "v", "key", "entry_time", "travel_time_s"])
+    return labels.astype({"trip_id": "int64", "u": "int64", "v": "int64", "key": "uint8",
+                          "entry_time": "int64", "travel_time_s": "float32"})
