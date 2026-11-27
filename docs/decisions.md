@@ -62,3 +62,8 @@
 - Dropped: traffic signals (0.14% Porto vs 0.05% Tunis edges — sparse mapping, signal nodes removed by OSMnx simplification).
 - Roundabout kept under watch (3.15% vs 1.46%): plausibly real (Portugal), tagging completeness in Tunis unverified → ablation test.
 - Tunis is 84% local by length (Porto 67.5%): local-street accuracy is the decisive metric for transfer.
+## D14 — Evaluation split: whole 2 km blocks, balanced by road class
+- Porto cut into 2 km squares (edge midpoint, UTM 29N); whole blocks go to train/validation/test (70/15/15) → test areas are unseen neighbourhoods, closest proxy for transfer to Tunis.
+- First version (largest absolute deficit) sent all dense centre blocks to train: local share 36.7% train vs 11.4% test. Fixed by assigning each block (largest first) to the split whose quota is least filled, relative to its size, for the classes the block contains.
+- Result: 69.2/15.2/15.6% of targets; local share 29.5/30.0/32.9%; median speed 34.8/35.2/34.4 km/h. Deterministic (no seed).
+- Limitation: edges on block borders neighbour training edges (residual spatial leakage).
