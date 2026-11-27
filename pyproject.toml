@@ -10,6 +10,7 @@ dependencies = [
     "osmnx==2.2.0",
     "matplotlib",
     "scikit-learn",
+    "fastmm==0.3.2",
 ]
 
 [tool.setuptools.packages.find]

@@ -29,3 +29,17 @@
 ## D6 — Initial trip filters
 - Removed: MISSING_DATA flag (10), empty (5,901) and single-point (30,609) trajectories.
 - No duration cutoff: anomalies are filtered per segment after map matching (implausible speeds, long stops).
+
+## D7 — Road types grouped into functional classes
+- OSM tagging differs by country: `trunk` is 373 km in Tunis but 21 km in Porto (Portugal tags equivalents as primary/motorway).
+- Classes shared by both cities: motorway, arterial (trunk+primary), collector (secondary+tertiary), local (unclassified+residential+living_street), link, other.
+
+## D8 — Map matching: fastmm (FMM algorithm), stationary fixes dropped
+- fastmm 0.3.2 (MIT): native Windows wheel, edges built from our OSMnx graph, per-edge time interpolation; 2 ms/trip, 98.4% of points matched.
+- Fixes closer than 15 m to the previous kept fix are dropped (GPS jitter while stopped); timestamps kept, so stop time stays in the labels.
+- Compared on the same 1,702-trip sample: impossible speeds 12.7% (baseline) → 8.8%.
+
+## D9 — Implausible GPS intervals excluded from labels
+- Interval excluded if matched route speed > 130 km/h (GPS gap, 30% of cases) or route ≥ 2× straight line and ≥ 100 m longer (matcher loop, 68%); loops confirmed visually on the worst trips.
+- 86.4% of labels kept; loop traversals were mostly on residential streets (fake labels), so local roads lose more.
+- Limitation: small detours (< 2× or < 100 m extra) are not detected and remain as label noise.

@@ -3,6 +3,7 @@ from pathlib import Path
 import osmnx as ox
 
 ROAD_GRAPH_PATH = Path("data/graphs/grand_tunis_drive.graphml")
+PORTO_ROAD_GRAPH_PATH = Path("data/graphs/porto_drive.graphml")
 
 #Download every road open to cars inside the area, keeping all fragments.
 def download_drive_network(area_polygon):
