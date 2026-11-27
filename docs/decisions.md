@@ -19,3 +19,13 @@
 - Structured {street, city: Tunis} matched another one in Jayara, Sidi Hassine (~7 km off).
 - Snapping distances were 37 m and 1 m: they catch off-network points, not wrong-but-valid matches.
 - App requirement: dispatcher confirms each geocoded address on a map (candidates + pin-drop fallback).
+
+## D5 — Training data: Porto taxi trajectories (2013–14); Tunisian data for validation
+- Only open, licensed (CC BY 4.0), city-wide, year-long GPS trajectory source found.
+- Data age (12 years) is a smaller gap than city transfer (Porto → Tunis); the model learns relative effects (road type, graph context, time, weather).
+- Tunisian road datasets reviewed (HDX/HOT, Overture, transport.tn) provide geometry or indicators, not travel times.
+- Validation in Tunis requires local GPS recordings; until then, Tunis predictions are reported as unvalidated.
+
+## D6 — Initial trip filters
+- Removed: MISSING_DATA flag (10), empty (5,901) and single-point (30,609) trajectories.
+- No duration cutoff: anomalies are filtered per segment after map matching (implausible speeds, long stops).
