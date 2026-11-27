@@ -1,0 +1,18 @@
+# Python environment and bytecode
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets (API keys go here later, never in code)
+.env
+
+# Data, caches, and model outputs (regenerable, too large for Git)
+data/
+cache/
+models/
+*.graphml
+
+# Editor and notebook clutter
+.vscode/
+.ipynb_checkpoints/
+*.log
