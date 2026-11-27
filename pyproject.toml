@@ -12,6 +12,7 @@ dependencies = [
     "scikit-learn",
     "fastmm==0.3.2",
     "pyarrow",
+    "duckdb",
 ]
 
 [tool.setuptools.packages.find]

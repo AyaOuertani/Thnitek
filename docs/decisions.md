@@ -43,3 +43,11 @@
 - Interval excluded if matched route speed > 130 km/h (GPS gap, 30% of cases) or route ≥ 2× straight line and ≥ 100 m longer (matcher loop, 68%); loops confirmed visually on the worst trips.
 - 86.4% of labels kept; loop traversals were mostly on residential streets (fake labels), so local roads lose more.
 - Limitation: small detours (< 2× or < 100 m extra) are not detected and remain as label noise.
+## D10 — Figures follow the Thnitek brand
+- All colours come from `src/thnitek/brand.py`: deep navy #0B1B3B (text, data points), cream ivory #F7F3E9 (surface), terracotta red #D6452F (highlights, routes).
+- Multi-series charts use a brand-derived palette (blue, terracotta, teal, ochre) checked for colour-blind separation on ivory; maps draw streets faint and the subject in terracotta/navy.
+## D11 — Prediction target: median travel time per (edge, time slot)
+- 10 time slots = 5 bands (night 0–6h, morning peak 7–9h, off-peak 10–16h, evening peak 17–19h, evening 20–23h) × weekday/weekend, in Porto local time; public holidays not separated (DAY_TYPE unreliable).
+- Target = median travel time of the cell; cells kept if ≥ 10 observations: estimated error of the median ≈ 8% (spread of individual trips IQR/median ≈ 0.28). This is the noise floor for model evaluation.
+- Result: ~30k edges (~10.6k local), ~180k targets; local edges have ~5 of 10 slots → masked loss on missing slots.
+- Class `other` (mostly bus lanes, usable by taxis, not by delivery vans) excluded.
