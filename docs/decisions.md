@@ -67,3 +67,8 @@
 - First version (largest absolute deficit) sent all dense centre blocks to train: local share 36.7% train vs 11.4% test. Fixed by assigning each block (largest first) to the split whose quota is least filled, relative to its size, for the classes the block contains.
 - Result: 69.2/15.2/15.6% of targets; local share 29.5/30.0/32.9%; median speed 34.8/35.2/34.4 km/h. Deterministic (no seed).
 - Limitation: edges on block borders neighbour training edges (residual spatial leakage).
+## D15 — Baselines and main metric
+- Test (spatial split D14), WAPE / MAPE: assumed speeds 32.6% / 31.6%; class × slot median 27.4% / 25.1%; LightGBM 24.3% / 24.4% (local 27.6% / 26.6%).
+- Errors are not concentrated on short edges (<25 m: 22.8% MAPE; 50–100 m: 28.9%): they come from variation between ordinary urban streets that edge features do not explain → room for graph context, ~16 points above the ~8% noise floor.
+- Main metric: WAPE (time-weighted, matches route totals); MAPE and median APE also reported, always per class.
+- LightGBM stops at 77 iterations (overfits training neighbourhoods); GNN and LightGBM get the same tuning budget, decided on validation only.
