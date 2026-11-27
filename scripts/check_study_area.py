@@ -1,25 +1,11 @@
 from pathlib import Path
 from shapely.geometry import Polygon
+from thnitek.study_area import ensure_all_are_governorates, geocode_governorate_boundaries
 
-import osmnx as ox
 
-GRAND_TUNIS_GOVERNORATES = [
-    {"state": name, "country": "Tunisia"}
-    for name in ["Tunis", "Ariana", "Ben Arous", "Manouba"]
-]
 
 BOUNDARY_FIGURE_PATH = Path("docs/figures/study_area.png")
-
-#Stop the script if any match is not a governorate-level boundary.
-def ensure_all_are_governorates(boundaries):
-    wrong_level = boundaries[boundaries["addresstype"] != "state"]
-    if not wrong_level.empty:
-        raise ValueError(f"Not governorate boundaries:\n{wrong_level[['name', 'addresstype']]}")
-    
-#Ask OSM's geocoder (Nominatim) for each place's boundary polygon.
-def geocode_governorate_boundaries(place_queries):
-    return ox.geocode_to_gdf(place_queries)
-
+   
 #Print each match's real area (km²), OSM type, and full name.
 def print_boundary_report(boundaries):    
     boundaries_in_metres = boundaries.to_crs(boundaries.estimate_utm_crs())
@@ -46,7 +32,7 @@ def print_coverage_gaps(boundaries):
     print("Piece areas (km²):", sorted(round(part.area / 1e6, 2) for part in parts))
         
 if __name__ == "__main__":
-    boundaries = geocode_governorate_boundaries(GRAND_TUNIS_GOVERNORATES)
+    boundaries = geocode_governorate_boundaries()
     print_boundary_report(boundaries)
     ensure_all_are_governorates(boundaries)
     print_coverage_gaps(boundaries)

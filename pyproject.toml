@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thnitek"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "osmnx==2.2.0",
+    "matplotlib",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
