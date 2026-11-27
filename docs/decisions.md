@@ -51,3 +51,9 @@
 - Target = median travel time of the cell; cells kept if ≥ 10 observations: estimated error of the median ≈ 8% (spread of individual trips IQR/median ≈ 0.28). This is the noise floor for model evaluation.
 - Result: ~30k edges (~10.6k local), ~180k targets; local edges have ~5 of 10 slots → masked loss on missing slots.
 - Class `other` (mostly bus lanes, usable by taxis, not by delivery vans) excluded.
+
+## D12 — Weather: rain correction factors per road class, not a GNN input
+- Paired comparison (same edge, time slot and season; ≥10 obs each side), Porto 2013–14, Open-Meteo hourly precipitation (shifted to the hour it describes).
+- Heavy rain (≥1 mm/h): +3.5–4% travel time on arterial/collector/local (68–69% of cells slower), +7% links, +9.5% motorways (96% slower). Light rain: +1.5–4%.
+- Not a GNN input: heavy rain is only 5.7% of hours (too few cells), and the urban effect is below the ~8% target noise. Applied as multiplicative factors on GNN predictions using forecasts.
+- Limitation: measured in Porto; Tunis flash-flood effects are not captured.
