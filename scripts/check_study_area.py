@@ -43,7 +43,8 @@ def print_coverage_gaps(boundaries):
     holes_km2 = sum(Polygon(ring).area for part in parts for ring in part.interiors) / 1e6
     overlap_km2 = (boundaries_in_metres.area.sum() - union.area) / 1e6
     print(f"Separate pieces: {len(parts)} | holes: {holes_km2:.2f} km² | overlaps: {overlap_km2:.2f} km²")
-    
+    print("Piece areas (km²):", sorted(round(part.area / 1e6, 2) for part in parts))
+        
 if __name__ == "__main__":
     boundaries = geocode_governorate_boundaries(GRAND_TUNIS_GOVERNORATES)
     print_boundary_report(boundaries)
