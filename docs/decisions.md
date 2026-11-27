@@ -57,3 +57,8 @@
 - Heavy rain (≥1 mm/h): +3.5–4% travel time on arterial/collector/local (68–69% of cells slower), +7% links, +9.5% motorways (96% slower). Light rain: +1.5–4%.
 - Not a GNN input: heavy rain is only 5.7% of hours (too few cells), and the urban effect is below the ~8% target noise. Applied as multiplicative factors on GNN predictions using forecasts.
 - Limitation: measured in Porto; Tunis flash-flood effects are not captured.
+## D13 — Edge features (identical function for Porto and Tunis)
+- Kept: road class (D7), length (+ log), one-way, straightness, street count at both ends, roundabout.
+- Dropped: traffic signals (0.14% Porto vs 0.05% Tunis edges — sparse mapping, signal nodes removed by OSMnx simplification).
+- Roundabout kept under watch (3.15% vs 1.46%): plausibly real (Portugal), tagging completeness in Tunis unverified → ablation test.
+- Tunis is 84% local by length (Porto 67.5%): local-street accuracy is the decisive metric for transfer.
