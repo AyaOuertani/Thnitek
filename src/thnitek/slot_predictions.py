@@ -38,3 +38,5 @@ def gnn_seconds(checkpoint_path, graph, edge_features, device):
     with torch.no_grad():
         log_pace = model(graph.x.to(device), graph.edge_index.to(device)).cpu().numpy()
     return edge_features["length_m"].to_numpy()[:, None] * np.exp(log_pace)
+
+GRAPHSAGE_ETA_CALIBRATION = 1.36  

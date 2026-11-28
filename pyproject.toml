@@ -15,6 +15,7 @@ dependencies = [
     "duckdb",
     "requests",
     "lightgbm",
+    "ortools",
 ]
 
 [tool.setuptools.packages.find]

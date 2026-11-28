@@ -87,3 +87,8 @@
 - Fix: one multiplicative factor per model fitted on 24,936 validation trips (GraphSAGE ×1.36, LightGBM ×1.37, assumed speeds ×1.88), applied to ETAs, not to edge targets.
 - Calibrated test, median APE / bias: GraphSAGE 18.2% / +2.2%; LightGBM 19.9% / -1.7%; assumed speeds 25.0% / -8.9%. GraphSAGE gap grows with trip length (≥6 km: 15.8% vs 18.9%, 174 trips).
 - App: ETAs = calibrated GraphSAGE predictions; Porto-measured, unvalidated in Tunis.
+## D18 — Delivery order: OR-Tools on a stop-to-stop travel-time matrix
+- Dijkstra (SciPy, directed, one per stop) builds the matrix; OR-Tools solves the open single-driver TSP (guided local search, 1 s); matched brute-force optimum on 5 random 8-stop instances.
+- 200 random rounds (8 stops + depot, Porto test area, weekday off-peak and evening peak), judged with calibrated GraphSAGE times (model-estimated): order differs in 46% of rounds, but the assumed-speed order costs only +0.6–0.7% (≈1 min on ~2.5 h; max 9 min).
+- Assumed-speed ETAs underestimate rounds by ~40%: the GNN's main contribution is ETA reliability, not ordering.
+- Limitations: random (not clustered) rounds, no service time at stops, model-estimated reference.
