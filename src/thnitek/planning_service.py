@@ -9,6 +9,8 @@ from sklearn.neighbors import BallTree
 from thnitek.delivery_optimizer import TravelTimeNetwork, optimize_visit_order
 from thnitek.gnn_data import TIME_SLOTS
 from thnitek.road_graph import load_road_graph
+from thnitek.directions import leg_instructions
+
 
 TUNIS_TIMEZONE = ZoneInfo("Africa/Tunis")
 EARTH_RADIUS_M = 6_371_000
@@ -37,6 +39,18 @@ def join_edge_shapes(shapes):
 def rounded_to_minute(moment):
     return (moment + timedelta(seconds=30)).replace(second=0, microsecond=0)
 
+#OSM street name of an edge; merged edges can carry a list of names: take the first
+def street_name(edge_data):
+    name = edge_data.get("name")
+    if isinstance(name, list):
+        name = name[0] if name else None
+    return name if isinstance(name, str) else None
+
+def is_roundabout(edge_data):
+    junction = edge_data.get("junction")
+    junctions = junction if isinstance(junction, list) else [junction]
+    return any(kind in ("roundabout", "circular") for kind in junctions)
+
 class RegionPlanner:
     def __init__(self, region):
         self.region = region
@@ -46,6 +60,10 @@ class RegionPlanner:
         self.node_coordinates = {node: (data["y"], data["x"]) for node, data in road_graph.nodes(data=True)}
         self.edge_shapes = [self._edge_shape(road_graph, u, v, key) for u, v, key in
                             self.travel_times[["u", "v", "key"]].itertuples(index=False)]
+        edge_data = [road_graph.edges[u, v, key] for u, v, key in
+                     self.travel_times[["u", "v", "key"]].itertuples(index=False)]
+        self.edge_names = [street_name(data) for data in edge_data]
+        self.edge_is_roundabout = [is_roundabout(data) for data in edge_data]
         self.networks = {}
         self._index_reachable_nodes()
 
@@ -93,7 +111,7 @@ class RegionPlanner:
         order = optimize_visit_order(seconds_matrix)
 
         # ETAs leg by leg: each leg uses the time slot in force when it starts
-        clock, planned_stops, route = local_departure, [], []
+        clock, planned_stops, route, instructions = local_departure, [], [], []
         for from_stop, to_stop in zip(order[:-1], order[1:]):
             edges = network.path_edges(predecessors, nodes, from_stop, to_stop)
             leg_seconds = float(self.slot_seconds[edges, time_slot_of(clock)].sum())
@@ -102,9 +120,10 @@ class RegionPlanner:
                                   "arrival": rounded_to_minute(clock).isoformat(timespec="minutes"),
                                   "leg_minutes": round(leg_seconds / 60, 1)})
             route.append(join_edge_shapes(self.edge_shapes[edge] for edge in edges))
+            instructions.append(leg_instructions(edges, self.edge_shapes, self.edge_names, self.edge_is_roundabout))
             clock += timedelta(minutes=service_minutes_per_stop)
         return {"region": self.region.name,
                 "departure_slot": "/".join(TIME_SLOTS[time_slot_of(local_departure)]),
                 "stops_in_order": planned_stops,
                 "total_minutes": round((clock - local_departure).total_seconds() / 60, 1),
-                "route": route, "warnings": warnings, "data_note": DATA_NOTE}
+                "route": route, "instructions": instructions, "warnings": warnings, "data_note": DATA_NOTE}

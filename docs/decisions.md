@@ -103,3 +103,20 @@
 - Order from the departure slot; ETAs leg by leg with the slot in force at each leg's start; service time per stop set by the dispatcher (default 5 min), not a model output.
 - Every response carries a data note: Porto-trained, not validated in Tunisia.
 - Smoke test (Grand Tunis, weekday 08:30, 4 stops): geographically coherent loop, 32.6 min driving + 20 min service; leg speeds ~20–25 km/h, likely optimistic for Tunis rush hour (unvalidated).
+## D21 — App scope (M7)
+- Phone-first web app served by FastAPI; French default, Arabic (RTL) switch; brand: navy/ivory/terracotta, diamond markers, Tunisian pattern, Readex Pro.
+- In-app live tracking (Geolocation API, foreground only; screen kept on): position on our route, arrival detection, re-plan when off route. Google Maps kept only as a fallback link.
+- Live traffic: no Google. Their Routes API terms forbid using its content with a non-Google map, and their terms forbid model training. Traffic will come from consented driver GPS traces (map-matched with our pipeline), which also validate and recalibrate ETAs in Tunis (M8).
+- Weather: Open-Meteo forecast per stop (non-commercial free tier, CC BY 4.0 attribution); D12 rain factors applied to ETAs, labelled as forecast.
+## D22 — Driving screen (M7)
+- Live position (watchPosition, foreground only) with the driver's consent, asked before each round; the round still works without it.
+- Arrival = within 50 m of the stop; off route = more than 80 m from the leg for 3 fixes in a row → offer to re-plan the remaining stops from the current position.
+- Live ETA = model leg time × remaining distance / leg length (a scaling, not a new prediction).
+- Each "Livré" logs planned vs actual time; the round's trace and log stay on the phone (localStorage) until M8 adds consented upload. Screen kept on with the Wake Lock API where available.
+- Phone testing over HTTPS through a temporary Cloudflare quick tunnel (public while running; stopped after tests).
+## D23 — Turn-by-turn directions (M7)
+- Computed server-side from our road graph: turn angle at each junction between the arriving and leaving bearings.
+- Step if |angle| ≥ 60°, or ≥ 30° onto a differently named street; slight 30–60°, turn 60–150°, U-turn ≥ 150°.
+- Roundabout (OSM junction=roundabout/circular): one step at the entry, exit direction = exit bearing vs entry bearing (no exit counting).
+- Street names from OSM; many Tunis streets are unnamed → instruction without a name.
+- App shows the next step and the distance to it; a step is passed 15 m after it (GPS jitter).
