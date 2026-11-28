@@ -120,3 +120,8 @@
 - Roundabout (OSM junction=roundabout/circular): one step at the entry, exit direction = exit bearing vs entry bearing (no exit counting).
 - Street names from OSM; many Tunis streets are unnamed → instruction without a name.
 - App shows the next step and the distance to it; a step is passed 15 m after it (GPS jitter).
+## D24 — Languages (M7)
+- French default, Arabic (RTL) via a switch on screen 1; choice remembered on the phone.
+- All UI text in one dictionary (i18n.js); dates/times with ar-TN / fr-TN (Latin digits).
+- Arabic wordmark in Arabic mode; back arrows mirrored, turn arrows never mirrored.
+- Geocoder asked for names in the UI language first (accept-language ar,fr / fr,ar); street names shown as OSM has them.

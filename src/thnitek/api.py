@@ -3,7 +3,9 @@ from functools import lru_cache
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from pathlib import Path
 
 from thnitek.geocoding import search_address_candidates
 from thnitek.planning_service import RegionPlanner
@@ -13,8 +15,8 @@ from thnitek.regions import REGIONS
 app = FastAPI(title="Thnitek API", description="SMARTER ROUTES. CLOSER DELIVERIES.")
 
 @app.get("/", include_in_schema=False)
-def open_documentation():
-    return RedirectResponse("/docs")
+def open_app():
+    return RedirectResponse("/app/")
 
 class Point(BaseModel):
     latitude: float = Field(ge=-90, le=90)
@@ -45,9 +47,9 @@ def list_regions():
 
 
 @app.get("/geocode")
-def geocode(q: str):
+def geocode(q: str, language: str = "fr"):
     try:
-        return search_address_candidates(q)
+        return search_address_candidates(q, language)
     except Exception as error:  # the geocoder is an outside service: report its failure, don't hide it
         raise HTTPException(status_code=502, detail=f"Geocoding service unavailable: {error}")
 
@@ -61,3 +63,7 @@ def plan_round(request: RoundRequest):
     return planner_for(request.region).plan_round(
         request.depot.model_dump(), [stop.model_dump() for stop in request.stops],
         request.departure_time, request.service_minutes_per_stop)
+    
+#The driver app: plain HTML/CSS/JS files served by the same server (D21)
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/app", StaticFiles(directory=STATIC_DIR, html=True), name="app")
