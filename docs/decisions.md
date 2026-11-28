@@ -92,3 +92,8 @@
 - 200 random rounds (8 stops + depot, Porto test area, weekday off-peak and evening peak), judged with calibrated GraphSAGE times (model-estimated): order differs in 46% of rounds, but the assumed-speed order costs only +0.6–0.7% (≈1 min on ~2.5 h; max 9 min).
 - Assumed-speed ETAs underestimate rounds by ~40%: the GNN's main contribution is ETA reliability, not ordering.
 - Limitations: random (not clustered) rounds, no service time at stops, model-estimated reference.
+## D19 — Grand Tunis travel times (GraphSAGE applied to an unseen network)
+- 219,793 segments × 10 slots, calibrated ETA seconds (×1.36, D17), precomputed for the backend; regions declared in `regions.py` (adding one = an entry + the pipeline).
+- Transfer check: few Tunis segments outside Porto's 1–99th percentile feature range (length 2.6%, others ≤0.5%) → little extrapolation.
+- Predicted speeds keep a coherent class order and rush-hour dip, but are near-identical to Porto by construction: plausibility, not validation. Tunis accuracy remains unmeasured until observed Tunisian times exist (delivery log, M8).
+- Class `other` (excluded from training) predicted at 8–10 km/h → effectively avoided by routing; negligible length in Tunis.
