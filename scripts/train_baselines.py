@@ -1,10 +1,9 @@
 from pathlib import Path
 
-import lightgbm as lgb
-import numpy as np
 import osmnx as ox
 import pandas as pd
 
+from thnitek.baselines import LIGHTGBM_FEATURES, predict_lightgbm_seconds, train_lightgbm
 from thnitek.evaluation import errors_by_edge_length, errors_by_road_class
 from thnitek.road_graph import PORTO_ROAD_GRAPH_PATH, load_road_graph
 from thnitek.routing import ASSUMED_SPEEDS_KMH, FALLBACK_SPEED_KMH
@@ -12,13 +11,8 @@ from thnitek.training_data import EDGE_KEY_COLUMNS, load_porto_modelling_table
 
 RESULTS_PATH = Path("docs/results/baselines_test.csv")
 SLOT_COLUMNS = ["day_type", "time_band"]
-LIGHTGBM_FEATURES = ["road_class", "log_length_m", "is_oneway", "straightness", "start_street_count",
-                     "end_street_count", "is_roundabout", "day_type", "time_band"]
-CATEGORICAL_FEATURES = ["road_class", "day_type", "time_band"]
 ERROR_FORMATS = {"targets": "{:,.0f}".format, "MAPE": "{:.1%}".format,
                  "median APE": "{:.1%}".format, "WAPE": "{:.1%}".format}
-LIGHTGBM_PARAMETERS = {"objective": "regression", "learning_rate": 0.05, "num_leaves": 63,
-                       "min_child_samples": 50, "feature_fraction": 0.9, "verbose": -1, "seed": 7}
 
 
 #Baseline 1 (D3): length / assumed speed per OSM road type, exactly as the routing graph does it
@@ -39,24 +33,14 @@ def predict_with_class_slot_medians(train, table):
 
 
 #Baseline 3: gradient boosting on every edge feature + time slot, without the graph.
-#Learns log(seconds per metre): errors become relative, like the evaluation metric.
+#Shared with the trip-level evaluation (thnitek.baselines), so D15 and D17 measure the same model.
 def predict_with_lightgbm(train, validation, table):
-    def as_model_input(frame):
-        model_input = frame[LIGHTGBM_FEATURES].copy()
-        for column in CATEGORICAL_FEATURES:
-            model_input[column] = pd.Categorical(model_input[column], categories=sorted(train[column].unique()))
-        return model_input.astype({"is_oneway": int, "is_roundabout": int})
-
-    model = lgb.train(LIGHTGBM_PARAMETERS,
-                      lgb.Dataset(as_model_input(train), np.log(train["seconds_per_metre"])),
-                      num_boost_round=3000,
-                      valid_sets=[lgb.Dataset(as_model_input(validation), np.log(validation["seconds_per_metre"]))],
-                      callbacks=[lgb.early_stopping(100, verbose=False)])
+    model, categories = train_lightgbm(train, validation)
     print(f"LightGBM: best iteration {model.best_iteration}")
     importance = pd.Series(model.feature_importance("gain"), index=LIGHTGBM_FEATURES)
     print("Feature importance (share of total gain):")
     print((importance / importance.sum()).sort_values(ascending=False).round(3).to_string())
-    return table["length_m"] * np.exp(model.predict(as_model_input(table), num_iteration=model.best_iteration))
+    return predict_lightgbm_seconds(model, categories, table)
 
 
 if __name__ == "__main__":
@@ -77,4 +61,4 @@ if __name__ == "__main__":
     print(errors_by_edge_length(test, "lightgbm").to_string(formatters=ERROR_FORMATS))
     RESULTS_PATH.parent.mkdir(parents=True, exist_ok=True)
     results.to_csv(RESULTS_PATH)
-    print(f"\nSaved to {RESULTS_PATH}")
+    print(f"\nSaved to {RESULTS_PATH}")

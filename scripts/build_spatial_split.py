@@ -7,7 +7,6 @@ from thnitek.training_data import EDGE_SPLIT_PATH, load_porto_targets
 
 BLOCK_SIZE_M = 2000
 SPLIT_SHARES = {"train": 0.70, "validation": 0.15, "test": 0.15}
-RANDOM_SEED = 2026
 PORTO_UTM_CRS = "EPSG:32629"  # UTM zone 29N: metric coordinates for Porto
 
 

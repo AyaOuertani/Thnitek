@@ -16,6 +16,8 @@ dependencies = [
     "requests",
     "lightgbm",
     "ortools",
+    "torch",
+    "torch_geometric",
 ]
 
 [tool.setuptools.packages.find]

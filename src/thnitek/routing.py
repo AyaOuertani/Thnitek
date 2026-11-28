@@ -1,3 +1,5 @@
+"""M1 routing on assumed speeds (D3): kept as the simplest baseline and for the end-to-end route check.
+The app plans deliveries with model travel times instead (delivery_optimizer.py + slot_predictions.py)."""
 import osmnx as ox
 
 ASSUMED_SPEEDS_KMH = {
@@ -31,4 +33,4 @@ def summarize_route(routing_graph, route):
     return {
         "distance_km": route_edges["length"].sum() / 1000,
         "duration_min": route_edges["travel_time"].sum() / 60,
-    }
+    }
