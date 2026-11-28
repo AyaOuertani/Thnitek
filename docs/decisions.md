@@ -125,3 +125,8 @@
 - All UI text in one dictionary (i18n.js); dates/times with ar-TN / fr-TN (Latin digits).
 - Arabic wordmark in Arabic mode; back arrows mirrored, turn arrows never mirrored.
 - Geocoder asked for names in the UI language first (accept-language ar,fr / fr,ar); street names shown as OSM has them.
+## D25 — Field data collection (M8)
+- At the end of a round the driver chooses to share it or not; nothing is sent without that choice.
+- Sent: per leg, the model's leg minutes and arrival, departure (start or previous "Livré"), arrival (first fix within 50 m, automatic), delivery time, re-planned flag; plus the GPS trace. No customer names or addresses.
+- Real leg driving time = arrived_at − departed_at (excludes service time); legs without GPS or re-planned are analysed apart.
+- Stored server-side as one JSON per round with a random id under data/field_rounds/ (git-ignored).

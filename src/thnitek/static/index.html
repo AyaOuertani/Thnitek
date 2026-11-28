@@ -18,15 +18,20 @@
   <header class="navy-header">
     <img class="pattern" src="img/pattern.png" alt="">
     <div class="brand-row">
-      <div class="brand"><img src="img/mark.png" alt=""><span>Thnitek</span></div>
+      <div class="brand">
+        <img src="img/mark.png" alt="">
+        <span class="latin-name">Thnitek</span>
+        <img class="arabic-name" src="img/wordmark-ar.png" alt="ثنيتك">
+      </div>
+      <button id="language-button" class="language-button press" data-i18n="switch_language"></button>
     </div>
     <div>
       <p id="today" class="muted-light"></p>
-      <h1>Ma tournée</h1>
+      <h1 data-i18n="round_title"></h1>
     </div>
     <p class="time-chip">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-      Départ maintenant · <strong id="clock"></strong>
+      <span data-i18n="depart_now"></span> <strong id="clock"></strong>
     </p>
   </header>
 
@@ -36,57 +41,57 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7F3E9" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 L12 4 L20 11 V20 H4 Z"/><path d="M10 20v-5h4v5"/></svg>
       </span>
       <span class="stack">
-        <span class="small">Départ</span>
-        <span id="depot-name" class="strong">Recherche de votre position…</span>
+        <span class="small" data-i18n="depot_label"></span>
+        <span id="depot-name" class="strong"></span>
         <span id="depot-detail" class="small"></span>
       </span>
-      <span class="change-link">Changer</span>
+      <span class="change-link" data-i18n="change"></span>
     </button>
 
     <div class="list-title">
-      <h2>Livraisons</h2>
+      <h2 data-i18n="deliveries"></h2>
       <span id="stop-count" class="small"></span>
     </div>
     <ul id="stop-list" class="stop-list"></ul>
 
     <button id="add-stop" class="add-button press">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      Ajouter une adresse
+      <span data-i18n="add_address"></span>
     </button>
   </main>
 
   <footer class="action-bar">
-    <button id="plan-button" class="primary press" disabled>Organiser ma tournée</button>
+    <button id="plan-button" class="primary press" disabled data-i18n="organise"></button>
   </footer>
 </section>
 
 <!-- Screen 2: find an address and confirm it on the map -->
 <section id="search-view" class="view" hidden>
   <header class="plain-header">
-    <button id="search-back" class="icon-button" aria-label="Retour">
+    <button id="search-back" class="icon-button flip-rtl" data-i18n-aria="back">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
     </button>
-    <h1 id="search-title">Nouvelle adresse</h1>
+    <h1 id="search-title"></h1>
   </header>
 
   <form id="search-form" class="search-box">
-    <label for="search-input" class="visually-hidden">Rechercher une adresse</label>
-    <input id="search-input" type="search" placeholder="Rue, quartier, lieu…" autocomplete="off" enterkeyhint="search">
-    <button class="search-button press" aria-label="Rechercher">
+    <label for="search-input" class="visually-hidden" data-i18n="search_label"></label>
+    <input id="search-input" type="search" data-i18n-placeholder="search_placeholder" autocomplete="off" enterkeyhint="search">
+    <button class="search-button press" data-i18n-aria="search_button">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F7F3E9" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     </button>
   </form>
 
   <button id="use-my-position" class="my-position press" hidden>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-    Utiliser ma position actuelle
+    <span data-i18n="use_my_position"></span>
   </button>
   <p id="search-status" class="small search-status"></p>
   <div id="candidates" class="candidates"></div>
   <div id="pick-map" class="pick-map" hidden></div>
 
   <footer class="action-bar">
-    <button id="confirm-place" class="primary press" disabled>C'est ici</button>
+    <button id="confirm-place" class="primary press" disabled data-i18n="confirm_place"></button>
   </footer>
 </section>
 
@@ -94,28 +99,27 @@
 <section id="plan-view" class="view" hidden>
   <div class="plan-map-wrap">
     <div id="plan-map" class="plan-map"></div>
-    <button id="plan-back" class="icon-button floating press" aria-label="Retour à la liste">
+    <button id="plan-back" class="icon-button floating press flip-rtl" data-i18n-aria="back">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
     </button>
   </div>
   <section class="sheet">
     <p id="plan-status" class="small" role="status"></p>
     <div id="plan-stats" class="stats" hidden>
-      <div class="stat"><strong id="stat-stops"></strong><span>arrêts</span></div>
-      <div class="stat"><strong id="stat-total"></strong><span>au total</span></div>
-      <div class="stat"><strong id="stat-end"></strong><span>fin</span></div>
+      <div class="stat"><strong id="stat-stops"></strong><span data-i18n="stops"></span></div>
+      <div class="stat"><strong id="stat-total"></strong><span data-i18n="total"></span></div>
+      <div class="stat"><strong id="stat-end"></strong><span data-i18n="end"></span></div>
     </div>
     <div id="plan-warnings" class="warnings"></div>
     <ol id="plan-list" class="plan-list"></ol>
     <p id="plan-note" class="data-note" hidden>
-      Heures estimées, 5 min par livraison, pas encore vérifiées à Tunis.
-      Météo : prévision <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
+      <span data-i18n="plan_note"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.
     </p>
   </section>
   <footer class="action-bar">
     <button id="start-round" class="primary press" disabled>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>
-      Démarrer
+      <span data-i18n="start"></span>
     </button>
   </footer>
 </section>
@@ -127,17 +131,17 @@
     <div class="locate-ring" aria-hidden="true">
       <svg width="64" height="64" viewBox="0 0 24 24" fill="#D6452F"><path d="M12 22s-7.5-6.6-7.5-12.2a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22z"/><circle cx="12" cy="9.8" r="3" fill="#0B1B3B"/></svg>
     </div>
-    <h1>Activer ma position pendant la tournée</h1>
+    <h1 data-i18n="consent_title"></h1>
     <ul class="reasons">
-      <li>Me voir sur la carte</li>
-      <li>Savoir quand j'arrive</li>
-      <li>Rendre les heures plus justes</li>
+      <li data-i18n="reason_map"></li>
+      <li data-i18n="reason_arrival"></li>
+      <li data-i18n="reason_times"></li>
     </ul>
-    <p class="muted-light center">Seulement pendant la tournée. Vous pouvez arrêter à tout moment.</p>
+    <p class="muted-light center" data-i18n="consent_note"></p>
   </main>
   <footer class="consent-actions">
-    <button id="consent-yes" class="primary press">Activer</button>
-    <button id="consent-no" class="text-button">Pas maintenant</button>
+    <button id="consent-yes" class="primary press" data-i18n="activate"></button>
+    <button id="consent-no" class="text-button" data-i18n="not_now"></button>
   </footer>
 </section>
 
@@ -153,10 +157,10 @@
       </div>
     </div>
     <div id="off-route" class="off-route" role="alert" hidden>
-      <span>Vous avez quitté le trajet.</span>
-      <button id="replan" class="press">Recalculer</button>
+      <span data-i18n="off_route"></span>
+      <button id="replan" class="press" data-i18n="replan"></button>
     </div>
-    <button id="recenter" class="icon-button floating-right press" aria-label="Recentrer sur ma position" hidden>
+    <button id="recenter" class="icon-button floating-right press" data-i18n-aria="recenter" hidden>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
   </div>
@@ -172,14 +176,14 @@
     </div>
     <p id="arrived" class="arrived" hidden>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      Vous êtes arrivé
+      <span data-i18n="arrived"></span>
     </p>
     <p id="next-stop" class="next-stop"></p>
     <button id="delivered" class="primary big press">
       <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
-      Livré
+      <span data-i18n="delivered"></span>
     </button>
-    <a id="google-maps" class="fallback-link" target="_blank" rel="noopener">Ouvrir dans Google Maps</a>
+    <a id="google-maps" class="fallback-link" target="_blank" rel="noopener" data-i18n="google_maps"></a>
   </section>
 </section>
 
@@ -188,20 +192,28 @@
   <img class="pattern big-pattern" src="img/pattern.png" alt="">
   <main class="consent">
     <svg class="done-mark" width="132" height="132" viewBox="0 0 132 132" aria-hidden="true"><path d="M66 4 L128 66 L66 128 L4 66 Z" fill="#D6452F"/><path class="tick" pathLength="1" d="M44 67 L59 82 L89 51" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h1>Tournée terminée</h1>
+    <h1 data-i18n="done_title"></h1>
     <p id="done-count" class="muted-light center big-text"></p>
     <div class="done-stats">
-      <div><span>Prévu</span><strong id="done-planned"></strong></div>
-      <div><span>Réel</span><strong id="done-actual"></strong></div>
+      <div><span data-i18n="planned"></span><strong id="done-planned"></strong></div>
+      <div><span data-i18n="actual"></span><strong id="done-actual"></strong></div>
     </div>
-    <p class="muted-light center">Vos heures de livraison aident Thnitek à mieux estimer les prochaines tournées.</p>
+    <div id="share-box" class="share-box">
+      <p data-i18n="share_question"></p>
+      <div class="share-actions">
+        <button id="share-yes" class="primary press" data-i18n="share_yes"></button>
+        <button id="share-no" class="text-button" data-i18n="share_no"></button>
+      </div>
+    </div>
+    <p id="share-status" class="muted-light center" role="status"></p>
   </main>
   <footer class="consent-actions">
-    <button id="new-round" class="ivory-button press">Nouvelle tournée</button>
+    <button id="new-round" class="ivory-button press" data-i18n="new_round"></button>
   </footer>
 </section>
 
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

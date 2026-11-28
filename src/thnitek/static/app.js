@@ -61,10 +61,7 @@ function locateDriver() {
         const accuracy = Math.round(position.coords.accuracy);
         round.depot = {
           source: "gps",
-          name: "Ma position actuelle",
-          detail: accuracy > APPROXIMATE_POSITION_M
-            ? `Position approximative (± ${accuracy} m) : vérifiez ou changez`
-            : `Précision ± ${accuracy} m`,
+          accuracy,
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         };
@@ -79,14 +76,14 @@ function locateDriver() {
 }
 
 async function startFromCurrentPosition() {
-  $("depot-name").textContent = "Recherche de votre position…";
+  $("depot-name").textContent = t("locating");
   $("depot-detail").textContent = "";
   const found = await locateDriver();
   if (!found) {
     if (!round.depot || round.depot.source === "gps") round.depot = null;
     saveRound();
     renderRound();
-    $("depot-detail").textContent = "Position indisponible : touchez pour choisir.";
+    $("depot-detail").textContent = t("position_unavailable");
   }
 }
 
@@ -94,7 +91,7 @@ async function startFromCurrentPosition() {
 // ---------- Screen 1: today's round ----------
 
 function tunisClockAt(moment) {
-  return new Intl.DateTimeFormat("fr-TN", {
+  return new Intl.DateTimeFormat(locale(), {
     hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: TUNIS_TIMEZONE,
   }).format(moment);
 }
@@ -103,13 +100,26 @@ function tunisClock() {
   return tunisClockAt(new Date());
 }
 
+// The start point's text is built at display time, so it follows the language
+function depotName() {
+  if (!round.depot) return t("choose_depot");
+  return round.depot.source === "gps" ? t("my_position") : round.depot.name;
+}
+
+function depotDetail() {
+  if (!round.depot) return "";
+  if (round.depot.source !== "gps") return round.depot.detail;
+  const accuracy = round.depot.accuracy;
+  return t(accuracy > APPROXIMATE_POSITION_M ? "approximate" : "precision", { m: accuracy });
+}
+
 function renderRound() {
-  $("today").textContent = new Intl.DateTimeFormat("fr-TN", {
+  $("today").textContent = new Intl.DateTimeFormat(locale(), {
     weekday: "long", day: "numeric", month: "long", timeZone: TUNIS_TIMEZONE,
   }).format(new Date());
   $("clock").textContent = tunisClock();
-  $("depot-name").textContent = round.depot ? round.depot.name : "Choisir le point de départ";
-  $("depot-detail").textContent = round.depot ? round.depot.detail : "";
+  $("depot-name").textContent = depotName();
+  $("depot-detail").textContent = depotDetail();
 
   const list = $("stop-list");
   list.replaceChildren(...round.stops.map((stop, index) => {
@@ -118,7 +128,7 @@ function renderRound() {
     row.innerHTML = `
       <svg class="diamond" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 L18 10 L10 18 L2 10 Z" fill="none" stroke="#D6452F" stroke-width="2.5"/></svg>
       <span class="stack"><span class="strong"></span><span class="small"></span></span>
-      <button class="icon-button" aria-label="Retirer cette adresse">
+      <button class="icon-button" aria-label="${t("remove_stop")}">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5468" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18"/></svg>
       </button>`;
     // Names come from the geocoder: set them as text, never as HTML
@@ -134,7 +144,7 @@ function renderRound() {
 
   justAddedId = null;
   const count = round.stops.length;
-  $("stop-count").textContent = count === 1 ? "1 adresse" : `${count} adresses`;
+  $("stop-count").textContent = t("count", { n: count });
   $("plan-button").disabled = !(round.depot && count > 0);
 }
 
@@ -151,7 +161,7 @@ $("plan-button").addEventListener("click", planRound);
 function openSearch(target) {
   searchTarget = target;
   chosenPlace = null;
-  $("search-title").textContent = target === "depot" ? "Point de départ" : "Nouvelle adresse";
+  $("search-title").textContent = t(target === "depot" ? "depot_title" : "new_address");
   $("use-my-position").hidden = target !== "depot";
   $("search-input").value = "";
   $("search-status").textContent = "";
@@ -173,27 +183,27 @@ $("search-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const query = $("search-input").value.trim();
   if (query.length < 3) {
-    $("search-status").textContent = "Tapez au moins 3 lettres.";
+    $("search-status").textContent = t("min_letters");
     return;
   }
-  $("search-status").textContent = "Recherche…";
+  $("search-status").textContent = t("searching");
   $("candidates").replaceChildren();
   try {
-    const response = await fetch(`/geocode?q=${encodeURIComponent(query)}`);
+    const response = await fetch(`/geocode?q=${encodeURIComponent(query)}&language=${language}`);
     if (!response.ok) throw new Error(response.status);
     showCandidates(await response.json());
   } catch {
-    $("search-status").textContent = "La recherche ne répond pas. Réessayez dans un instant.";
+    $("search-status").textContent = t("search_failed");
   }
 });
 
 function showCandidates(candidates) {
   if (candidates.length === 0) {
-    $("search-status").textContent = "Aucun résultat. Essayez un quartier ou un lieu proche.";
+    $("search-status").textContent = t("no_result");
     return;
   }
   // D4: the driver chooses; we never pick a candidate for them
-  $("search-status").textContent = "Laquelle est la bonne ?";
+  $("search-status").textContent = t("which_one");
   $("candidates").replaceChildren(...candidates.map((candidate, index) => {
     const [name, ...rest] = candidate.label.split(", ");
     const detail = rest.slice(0, 2).join(", ");
@@ -284,10 +294,10 @@ async function planRound() {
   $("start-round").disabled = true;
   // Start from where the driver is now, if he chose his position
   if (round.depot.source === "gps") {
-    $("plan-status").textContent = "Mise à jour de votre position…";
+    $("plan-status").textContent = t("updating_position");
     await locateDriver();
   }
-  $("plan-status").textContent = "Calcul de la meilleure tournée… (le premier calcul peut prendre une minute)";
+  $("plan-status").textContent = t("computing");
   const departure = new Date();
   const request = {
     departure_time: departure.toISOString(),  // now, in UTC; the server converts it to Tunis time
@@ -303,7 +313,7 @@ async function planRound() {
     if (!response.ok) throw new Error(await response.text());
     plan = await response.json();
   } catch (error) {
-    $("plan-status").textContent = "Le calcul a échoué. Vérifiez que le serveur tourne, puis réessayez.";
+    $("plan-status").textContent = t("plan_failed");
     console.error(error);
     return;
   }
@@ -329,18 +339,18 @@ function showWarnings(warnings) {
     box.setAttribute("role", "alert");
     const text = document.createElement("span");
     if (who === "depot" && round.depot.source === "gps") {
-      text.textContent = "Votre position est hors de la zone couverte (Grand Tunis). Choisissez un point de départ.";
+      text.textContent = t("out_of_zone");
     } else if (who === "depot") {
-      text.textContent = `Le point de départ est à ${metres} m de la route la plus proche. Vérifiez le repère.`;
+      text.textContent = t("depot_far", { m: metres });
     } else if (who) {
-      text.textContent = `« ${who} » est à ${metres} m de la route la plus proche. Vérifiez le repère.`;
+      text.textContent = t("stop_far", { name: who, m: metres });
     } else {
       text.textContent = warning;
     }
     box.append(text);
     if (who === "depot") {
       const fix = document.createElement("button");
-      fix.textContent = "Changer";
+      fix.textContent = t("change");
       fix.addEventListener("click", () => openSearch("depot"));
       box.append(fix);
     }
@@ -351,7 +361,7 @@ function showWarnings(warnings) {
 function showSummary(plan, departure) {
   const end = new Date(departure.getTime() + plan.total_minutes * 60000);
   $("stat-stops").textContent = plan.stops_in_order.length;
-  $("stat-total").textContent = `≈ ${Math.round(plan.total_minutes)} min`;
+  $("stat-total").textContent = t("minutes", { n: Math.round(plan.total_minutes) });
   $("stat-end").textContent = `≈ ${tunisClockAt(end)}`;
   $("plan-stats").hidden = false;
   $("plan-note").hidden = false;
@@ -365,7 +375,7 @@ function showPlanList(plan) {
     row.innerHTML = `
       <span class="number-diamond"><span></span></span>
       <span class="strong"></span>
-      <span class="weather" aria-label="Météo : en attente">—°</span>
+      <span class="weather" aria-label="${t("weather_waiting")}">—°</span>
       <span class="eta"></span>`;
     row.querySelector(".number-diamond span").textContent = index + 1;
     row.querySelector(".strong").textContent = stop.id;
@@ -397,7 +407,7 @@ function drawPlanOnMap(plan) {
   const depotPoint = [round.depot.latitude, round.depot.longitude];
   L.marker(depotPoint, {
     icon: L.divIcon({ className: "", iconSize: [28, 28], iconAnchor: [14, 14], html: `<div class="map-depot"></div>` }),
-    title: "Départ",
+    title: t("depot_marker"),
   }).addTo(planLayers);
 
   const lines = [];
@@ -446,10 +456,10 @@ const WEATHER_ICONS = {
 
 // WMO weather codes, grouped into what matters on the road
 function weatherKind(code) {
-  if (code <= 1) return ["clear", "Dégagé"];
-  if (code <= 48) return ["cloud", "Nuageux"];
-  if (code >= 95) return ["storm", "Orage"];
-  return ["rain", "Pluie"];
+  if (code <= 1) return "clear";
+  if (code <= 48) return "cloud";
+  if (code >= 95) return "storm";
+  return "rain";
 }
 
 async function showWeather(plan) {
@@ -476,13 +486,13 @@ async function showWeather(plan) {
     const hourly = forecasts[index]?.hourly;
     const hour = hourly?.time.indexOf(planned.arrival.slice(0, 13) + ":00");   // the arrival's hour
     if (hour === undefined || hour < 0) return;
-    const [kind, label] = weatherKind(hourly.weather_code[hour]);
+    const kind = weatherKind(hourly.weather_code[hour]);
     const temperature = Math.round(hourly.temperature_2m[hour]);
     const cell = rows[index].querySelector(".weather");
     cell.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A5468" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WEATHER_ICONS[kind]}</svg><span></span>`;
     cell.querySelector("span").textContent = `${temperature}°`;
-    cell.setAttribute("aria-label", `Prévision : ${label}, ${temperature} °C`);
-    round.weather[planned.id] = { kind, label, temperature };
+    cell.setAttribute("aria-label", t("weather_label", { label: t(kind), t: temperature }));
+    round.weather[planned.id] = { kind, temperature };
   });
   saveRound();
 }
@@ -522,6 +532,7 @@ function startDriving(trackPosition) {
     delivered: [],
     trace: [],   // the driver's positions: stays on this phone for now (M8 will send it, with consent)
   };
+  round.active.queue[0].departedAt = round.active.startedAt;
   saveRound();
   resumeDriving();
 }
@@ -573,7 +584,9 @@ function progressOnLeg(position, route) {
 }
 
 function formatKm(metres) {
-  return metres < 1000 ? `${Math.round(metres / 10) * 10} m` : `${(metres / 1000).toFixed(1).replace(".", ",")} km`;
+  return metres < 1000
+    ? t("metres", { n: formatNumber(Math.round(metres / 10) * 10) })
+    : t("kilometres", { n: formatNumber(metres / 1000, 1) });
 }
 
 // --- the screen ---
@@ -589,21 +602,21 @@ function renderDrive() {
     bead.className = i < active.delivered.length ? "bead done" : i === active.delivered.length ? "bead current" : "bead";
     return bead;
   }));
-  $("beads").setAttribute("aria-label", `${active.delivered.length} livraison(s) faite(s) sur ${total}`);
+  $("beads").setAttribute("aria-label", t("progress", { done: active.delivered.length, n: total }));
 
   // Restart the slide-in each time the stop changes
   const card = document.querySelector(".current-stop");
   card.style.animation = "none"; card.offsetHeight; card.style.animation = "";
   $("drive-number").textContent = position;
   $("drive-name").textContent = current.id;
-  $("next-stop").textContent = active.queue[1] ? `Ensuite : ${active.queue[1].id}` : "Dernière livraison";
+  $("next-stop").textContent = active.queue[1] ? t("next", { name: active.queue[1].id }) : t("last");
   $("google-maps").href = `https://www.google.com/maps/dir/?api=1&destination=${stop.latitude},${stop.longitude}`;
 
   const weather = round.weather?.[current.id];
   $("drive-weather").innerHTML = weather
     ? `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A5468" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WEATHER_ICONS[weather.kind]}</svg><span>${weather.temperature}°</span>`
     : "";
-  $("drive-weather").setAttribute("aria-label", weather ? `Prévision : ${weather.label}, ${weather.temperature} °C` : "");
+  $("drive-weather").setAttribute("aria-label", weather ? t("weather_label", { label: t(weather.kind), t: weather.temperature }) : "");
 
   setArrived(false);
   $("off-route").hidden = true;
@@ -619,12 +632,12 @@ function updateEta(remainingMetres) {
   const current = round.active.queue[0];
   const length = legLength(current.route);
   if (remainingMetres === null) {
-    $("drive-eta").textContent = `Arrivée ≈ ${hourMinute(current.arrival)} · ${formatKm(length)}`;
+    $("drive-eta").textContent = t("arrival", { time: hourMinute(current.arrival), distance: formatKm(length) });
     return;
   }
   const minutesLeft = length > 0 ? current.leg_minutes * (remainingMetres / length) : 0;
   const arrival = new Date(Date.now() + minutesLeft * 60000);
-  $("drive-eta").textContent = `Arrivée ≈ ${tunisClockAt(arrival)} · ${formatKm(remainingMetres)}`;
+  $("drive-eta").textContent = t("arrival", { time: tunisClockAt(arrival), distance: formatKm(remainingMetres) });
 }
 
 function setArrived(arrived) {
@@ -663,35 +676,19 @@ const TURN_ICONS = {
   arrive: `<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>`,
 };
 
-const TURN_WORDS = {
-  straight: "Continuez tout droit",
-  slight_left: "Légèrement à gauche",
-  slight_right: "Légèrement à droite",
-  left: "Tournez à gauche",
-  right: "Tournez à droite",
-  uturn: "Faites demi-tour",
-};
-
-const EXIT_WORDS = {
-  straight: "continuez tout droit",
-  slight_left: "sortez à gauche",
-  left: "sortez à gauche",
-  slight_right: "sortez à droite",
-  right: "sortez à droite",
-  uturn: "faites demi-tour",
-};
-
 function stepText(step) {
   if (step.maneuver === "roundabout") {
-    return `Au rond-point, ${EXIT_WORDS[step.exit]}${step.street ? ` vers ${step.street}` : ""}`;
+    const exit = t(`exit_${step.exit.replace("slight_", "")}`);
+    return step.street ? t("roundabout_towards", { exit, street: step.street }) : t("roundabout", { exit });
   }
-  return `${TURN_WORDS[step.maneuver]}${step.street ? ` sur ${step.street}` : ""}`;
+  return step.street ? t("onto", { turn: t(step.maneuver), street: step.street }) : t(step.maneuver);
 }
 
 // Distances read at a glance: 10 m steps up close, 50 m steps further away
 function roundedDistance(metres) {
-  if (metres >= 1000) return `${(metres / 1000).toFixed(1).replace(".", ",")} km`;
-  return `${Math.max(10, Math.round(metres / (metres < 200 ? 10 : 50)) * (metres < 200 ? 10 : 50))} m`;
+  if (metres >= 1000) return t("kilometres", { n: formatNumber(metres / 1000, 1) });
+  const step = metres < 200 ? 10 : 50;
+  return t("metres", { n: formatNumber(Math.max(10, Math.round(metres / step) * step)) });
 }
 
 function updateDirections(doneMetres) {
@@ -700,8 +697,8 @@ function updateDirections(doneMetres) {
   const next = current.instructions.find((step) => step.distance_m > doneMetres - 15);
   const toGo = next ? next.distance_m - doneMetres : legLength(current.route) - doneMetres;
   $("turn-icon").innerHTML = TURN_ICONS[next ? next.maneuver : "arrive"];
-  $("turn-distance").textContent = toGo <= 15 ? "Maintenant" : `Dans ${roundedDistance(toGo)}`;
-  $("turn-text").textContent = next ? stepText(next) : `Arrivée : ${current.id}`;
+  $("turn-distance").textContent = toGo <= 15 ? t("now") : t("in", { distance: roundedDistance(toGo) });
+  $("turn-text").textContent = next ? stepText(next) : t("arrival_at", { name: current.id });
 }
 
 $("recenter").addEventListener("click", () => {
@@ -744,7 +741,7 @@ function onPosition(point) {
     if (!driverMarker) {
       driverMarker = L.marker(point, {
         icon: L.divIcon({ className: "", iconSize: [22, 22], iconAnchor: [11, 11], html: `<div class="driver-dot"></div>` }),
-        zIndexOffset: 1000, title: "Vous",
+        zIndexOffset: 1000, title: t("you"),
       }).addTo(driveMap);
     }
     driverMarker.setLatLng(point);
@@ -754,7 +751,13 @@ function onPosition(point) {
   const { offRoute, remaining } = progressOnLeg(point, current.route);
   updateEta(remaining);
   updateDirections(legLength(current.route) - remaining);
-  setArrived(metresBetween(point, [stop.latitude, stop.longitude]) < ARRIVAL_RADIUS_M);
+  const arrived = metresBetween(point, [stop.latitude, stop.longitude]) < ARRIVAL_RADIUS_M;
+  setArrived(arrived);
+  // The first moment within 50 m is the real end of the leg: the driving time the model predicts (D25)
+  if (arrived && !current.arrivedAt) {
+    current.arrivedAt = new Date().toISOString();
+    saveRound();
+  }
   offRouteCount = offRoute > OFF_ROUTE_M ? offRouteCount + 1 : 0;
   $("off-route").hidden = offRouteCount < OFF_ROUTE_FIXES;
   $("turn-card").hidden = !$("off-route").hidden;   // one message at a time at the top of the map
@@ -779,9 +782,12 @@ $("replan").addEventListener("click", async () => {
     });
     if (!response.ok) throw new Error(await response.text());
     const plan = await response.json();
+    // The leg in progress keeps its real start; legs from a re-plan are flagged, M8 analyses them apart
+    const departedAt = round.active.queue[0].departedAt;
     round.active.queue = plan.stops_in_order.map((stop, index) => ({
-      ...stop, route: plan.route[index], instructions: plan.instructions?.[index] ?? [],
+      ...stop, route: plan.route[index], instructions: plan.instructions?.[index] ?? [], replanned: true,
     }));
+    round.active.queue[0].departedAt = departedAt;
     saveRound();
     followDriver = true;
     renderDrive();
@@ -797,12 +803,19 @@ $("delivered").addEventListener("click", () => {
   const active = round.active;
   const current = active.queue.shift();
   const stop = round.stops.find((s) => s.id === current.id);
+  const now = new Date().toISOString();
+  // One record per leg: model's times next to real times. No customer name or address in it (D25).
   active.delivered.push({
-    id: current.id,
+    order: active.delivered.length + 1,
+    planned_leg_minutes: current.leg_minutes,
     planned_arrival: current.arrival,
-    delivered_at: new Date().toISOString(),
+    departed_at: current.departedAt,
+    arrived_at: current.arrivedAt ?? null,
+    delivered_at: now,
+    replanned: Boolean(current.replanned),
     distance_to_stop_m: lastFix ? Math.round(metresBetween(lastFix, [stop.latitude, stop.longitude])) : null,
   });
+  if (active.queue.length > 0) active.queue[0].departedAt = now;   // the next leg starts at "Livré"
   saveRound();
   if (active.queue.length > 0) {
     followDriver = true;
@@ -821,20 +834,57 @@ function finishRound() {
   const actualMinutes = Math.round((lastDelivery - started) / 60000);
   // The plan's total includes the service time at the last stop; the real time stops at the last "Livré"
   const plannedMinutes = Math.round(active.plannedMinutes - SERVICE_MINUTES);
-  $("done-count").textContent = `${active.delivered.length} livraison${active.delivered.length > 1 ? "s" : ""}`;
-  $("done-planned").textContent = `≈ ${plannedMinutes} min`;
-  $("done-actual").textContent = `${actualMinutes} min`;
+  $("done-count").textContent = t("done_count", { n: active.delivered.length });
+  $("done-planned").textContent = t("minutes", { n: plannedMinutes });
+  $("done-actual").textContent = t("minutes_exact", { n: actualMinutes });
 
   // Keep the finished round on this phone, for M8's recalibration
   const history = JSON.parse(localStorage.getItem("thnitek.history") || "[]");
   history.push({ date: round.date, startedAt: active.startedAt, plannedMinutes: active.plannedMinutes,
-                 delivered: active.delivered, trace: active.trace });
+                 legs: active.delivered, trace: active.trace, sharedAs: null });
   localStorage.setItem("thnitek.history", JSON.stringify(history));
 
   round.active = null;
   saveRound();
+  $("share-box").hidden = false;
+  $("share-status").textContent = "";
   showView("done-view");
 }
+
+// --- Sharing the finished round: only if the driver says yes (D25) ---
+$("share-yes").addEventListener("click", async () => {
+  const history = JSON.parse(localStorage.getItem("thnitek.history") || "[]");
+  const finished = history.at(-1);
+  $("share-yes").disabled = true;
+  $("share-status").textContent = t("sharing");
+  try {
+    const response = await fetch("/field-rounds", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        region: "grand_tunis",
+        started_at: finished.startedAt,
+        planned_minutes: finished.plannedMinutes,
+        legs: finished.legs,
+        trace: finished.trace,
+      }),
+    });
+    if (!response.ok) throw new Error(await response.text());
+    finished.sharedAs = (await response.json()).id;
+    localStorage.setItem("thnitek.history", JSON.stringify(history));
+    $("share-box").hidden = true;
+    $("share-status").textContent = t("shared");
+  } catch (error) {
+    console.error(error);
+    $("share-status").textContent = t("share_failed");
+  } finally {
+    $("share-yes").disabled = false;
+  }
+});
+
+$("share-no").addEventListener("click", () => {
+  $("share-box").hidden = true;
+  $("share-status").textContent = t("not_shared");
+});
 
 $("new-round").addEventListener("click", () => {
   round = { date: todayInTunis(), depot: null, stops: [] };
@@ -862,6 +912,14 @@ document.addEventListener("visibilitychange", () => {
 });
 
 
+// ع / FR: switch the language and redraw what's on screen (the round itself doesn't change)
+$("language-button").addEventListener("click", () => {
+  setLanguage(language === "fr" ? "ar" : "fr");
+  renderRound();
+  if (round.active) renderDrive();
+});
+
+applyLanguage();
 renderRound();
 if (round.active) {
   resumeDriving();

@@ -9,6 +9,7 @@ from pathlib import Path
 
 from thnitek.geocoding import search_address_candidates
 from thnitek.planning_service import RegionPlanner
+from thnitek.field_data import save_field_round
 from thnitek.regions import REGIONS
 
 
@@ -63,7 +64,33 @@ def plan_round(request: RoundRequest):
     return planner_for(request.region).plan_round(
         request.depot.model_dump(), [stop.model_dump() for stop in request.stops],
         request.departure_time, request.service_minutes_per_stop)
-    
+ 
+class LegRecord(BaseModel):
+    order: int = Field(ge=1, le=50)
+    planned_leg_minutes: float = Field(ge=0)
+    planned_arrival: datetime
+    departed_at: datetime                 # round start, or "Livré" at the previous stop
+    arrived_at: datetime | None = None    # first position within 50 m of the stop; None without GPS
+    delivered_at: datetime
+    replanned: bool = False
+
+
+class FieldRound(BaseModel):
+    region: str = "grand_tunis"
+    started_at: datetime
+    planned_minutes: float
+    legs: list[LegRecord] = Field(min_length=1, max_length=50)
+    # [time in ms since 1970, latitude, longitude, accuracy in m]
+    trace: list[tuple[int, float, float, int]] = Field(default_factory=list, max_length=20000)
+
+
+#A round the driver chose to share (D25): times and trace, no customer names or addresses
+@app.post("/field-rounds", status_code=201)
+def receive_field_round(field_round: FieldRound):
+    if field_round.region not in REGIONS:
+        raise HTTPException(status_code=404, detail=f"Unknown region '{field_round.region}'")
+    return {"id": save_field_round(field_round.model_dump(mode="json"))}
+   
 #The driver app: plain HTML/CSS/JS files served by the same server (D21)
 STATIC_DIR = Path(__file__).parent / "static"
 app.mount("/app", StaticFiles(directory=STATIC_DIR, html=True), name="app")
