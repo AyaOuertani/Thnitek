@@ -97,3 +97,9 @@
 - Transfer check: few Tunis segments outside Porto's 1–99th percentile feature range (length 2.6%, others ≤0.5%) → little extrapolation.
 - Predicted speeds keep a coherent class order and rush-hour dip, but are near-identical to Porto by construction: plausibility, not validation. Tunis accuracy remains unmeasured until observed Tunisian times exist (delivery log, M8).
 - Class `other` (excluded from training) predicted at 8–10 km/h → effectively avoided by routing; negligible length in Tunis.
+## D20 — Planning API (FastAPI)
+- Endpoints: GET /regions, GET /geocode (≤5 Nominatim candidates in Tunisia, never auto-selected, D4), POST /plan-round.
+- Stops snap to the largest strongly connected component (BallTree, haversine); >200 m → warning to check the pin.
+- Order from the departure slot; ETAs leg by leg with the slot in force at each leg's start; service time per stop set by the dispatcher (default 5 min), not a model output.
+- Every response carries a data note: Porto-trained, not validated in Tunisia.
+- Smoke test (Grand Tunis, weekday 08:30, 4 stops): geographically coherent loop, 32.6 min driving + 20 min service; leg speeds ~20–25 km/h, likely optimistic for Tunis rush hour (unvalidated).

@@ -18,6 +18,8 @@ dependencies = [
     "ortools",
     "torch",
     "torch_geometric",
+    "fastapi",
+    "uvicorn",
 ]
 
 [tool.setuptools.packages.find]
