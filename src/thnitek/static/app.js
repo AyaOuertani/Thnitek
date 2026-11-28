@@ -798,8 +798,9 @@ $("replan").addEventListener("click", async () => {
   }
 });
 
-// --- "Livré": the delivery log (M8 compares these real times with the model's) ---
-$("delivered").addEventListener("click", () => {
+// --- "Livré" / "Non livré": closing a stop and logging it (M8 compares real times with the model's) ---
+// status: "delivered" or "not_delivered" (+ reason). The leg's driving time is valid either way.
+function closeStop(status, reason) {
   const active = round.active;
   const current = active.queue.shift();
   const stop = round.stops.find((s) => s.id === current.id);
@@ -807,23 +808,41 @@ $("delivered").addEventListener("click", () => {
   // One record per leg: model's times next to real times. No customer name or address in it (D25).
   active.delivered.push({
     order: active.delivered.length + 1,
+    status,
+    reason,
     planned_leg_minutes: current.leg_minutes,
     planned_arrival: current.arrival,
     departed_at: current.departedAt,
     arrived_at: current.arrivedAt ?? null,
-    delivered_at: now,
+    delivered_at: now,   // when the stop was closed, delivered or not
     replanned: Boolean(current.replanned),
     distance_to_stop_m: lastFix ? Math.round(metresBetween(lastFix, [stop.latitude, stop.longitude])) : null,
   });
-  if (active.queue.length > 0) active.queue[0].departedAt = now;   // the next leg starts at "Livré"
+  if (active.queue.length > 0) active.queue[0].departedAt = now;   // the next leg starts now
   saveRound();
+  showOutcomeButtons();
   if (active.queue.length > 0) {
     followDriver = true;
     renderDrive();
   } else {
     finishRound();
   }
+}
+
+function showOutcomeButtons() {
+  $("outcome-buttons").hidden = false;
+  $("fail-reasons").hidden = true;
+}
+
+$("delivered").addEventListener("click", () => closeStop("delivered", null));
+$("not-delivered").addEventListener("click", () => {
+  $("outcome-buttons").hidden = true;
+  $("fail-reasons").hidden = false;
 });
+$("fail-cancel").addEventListener("click", showOutcomeButtons);
+for (const button of document.querySelectorAll("[data-reason]")) {
+  button.addEventListener("click", () => closeStop("not_delivered", button.dataset.reason));
+}
 
 function finishRound() {
   const active = round.active;
@@ -834,7 +853,10 @@ function finishRound() {
   const actualMinutes = Math.round((lastDelivery - started) / 60000);
   // The plan's total includes the service time at the last stop; the real time stops at the last "Livré"
   const plannedMinutes = Math.round(active.plannedMinutes - SERVICE_MINUTES);
-  $("done-count").textContent = t("done_count", { n: active.delivered.length });
+  const failed = active.delivered.filter((leg) => leg.status === "not_delivered").length;
+  $("done-count").textContent = failed
+    ? t("done_summary", { delivered: active.delivered.length - failed, failed })
+    : t("done_count", { n: active.delivered.length });
   $("done-planned").textContent = t("minutes", { n: plannedMinutes });
   $("done-actual").textContent = t("minutes_exact", { n: actualMinutes });
 
