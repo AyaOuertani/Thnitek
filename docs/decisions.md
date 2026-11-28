@@ -146,3 +146,6 @@
 - Driving time saved vs "nearest next stop": 2–3% at 5–10 stops, 10% at 20, 14% at 30, 15% at 50 (~28 min/round median at 50).
 - OR-Tools 5 s instead of 1 s: ≤ 0.7% better → keep 1 s.
 - Confirms D27: value is for 20+ stop rounds. Limits: model times, random (not clustered) stops, driver heuristic simulated, 8 rounds/size.
+## D29 — Failed deliveries; future roadmap
+- "Non livré" with one of three reasons (absent, address not found, refused); logged per leg with status and reason. The leg's driving time stays valid for M8.
+- Future (not built): scan the parcel's QR code to add stops (address, client number, name); service time per stop as a setting (parcels ≈ 1–3 min).

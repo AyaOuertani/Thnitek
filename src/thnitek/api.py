@@ -6,6 +6,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from pathlib import Path
+from typing import Literal
 
 from thnitek.geocoding import search_address_candidates
 from thnitek.planning_service import RegionPlanner
@@ -73,7 +74,8 @@ class LegRecord(BaseModel):
     arrived_at: datetime | None = None    # first position within 50 m of the stop; None without GPS
     delivered_at: datetime
     replanned: bool = False
-
+    status: Literal["delivered", "not_delivered"] = "delivered"
+    reason: Literal["absent", "address_not_found", "refused"] | None = None
 
 class FieldRound(BaseModel):
     region: str = "grand_tunis"
