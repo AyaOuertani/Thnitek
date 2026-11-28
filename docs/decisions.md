@@ -80,3 +80,10 @@
 - Local streets: 27.0% vs 27.6% — GraphSAGE better within each seed (−0.22, −0.28, −1.37 pts) but seed ranges overlap → no significant difference established.
 - Interpretation: corridor context (upstream/downstream segments) helps main roads; local-street variation is mostly not explained by OSM structure. Still far above the ~8% noise floor.
 - GraphSAGE chosen over GCN: inductive (applies to the unseen Tunis graph) and keeps a segment's own features separate from the neighbour mean.
+
+## D17 — Trip-level ETA and calibration
+- 31,074 real test trips (≥1 km, ≥90% of route in test blocks): predicted total along the driven edges vs real total.
+- Real trip time = 1.28 × sum of target medians (no model involved): medians underestimate right-skewed travel times → all models were biased (-25% to -51%).
+- Fix: one multiplicative factor per model fitted on 24,936 validation trips (GraphSAGE ×1.36, LightGBM ×1.37, assumed speeds ×1.88), applied to ETAs, not to edge targets.
+- Calibrated test, median APE / bias: GraphSAGE 18.2% / +2.2%; LightGBM 19.9% / -1.7%; assumed speeds 25.0% / -8.9%. GraphSAGE gap grows with trip length (≥6 km: 15.8% vs 18.9%, 174 trips).
+- App: ETAs = calibrated GraphSAGE predictions; Porto-measured, unvalidated in Tunis.
