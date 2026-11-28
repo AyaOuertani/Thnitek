@@ -130,3 +130,19 @@
 - Sent: per leg, the model's leg minutes and arrival, departure (start or previous "Livré"), arrival (first fix within 50 m, automatic), delivery time, re-planned flag; plus the GPS trace. No customer names or addresses.
 - Real leg driving time = arrived_at − departed_at (excludes service time); legs without GPS or re-planned are analysed apart.
 - Stored server-side as one JSON per round with a random id under data/field_rounds/ (git-ignored).
+## D26 — Field evaluation in Tunis (M8)
+- Unit: one leg = predicted leg minutes (as shown by the app) vs real driving time (first fix within 50 m − departure).
+- Excluded: legs without GPS arrival, re-planned legs, planned legs < 60 s (jitter dominates).
+- Metrics: WAPE (main), median APE, real/predicted ratio (> 1 = optimistic); 95% intervals by bootstrapping whole rounds (legs of a round are correlated).
+- Per time slot only with ≥ 10 legs; slot = the one in force at the real departure.
+- Validated on synthetic rounds only (code check, not a result).
+## D27 — Target user
+- Target: parcel couriers (20+ stops per round, e.g. First Delivery, Aramex), where visit order matters.
+- Out of scope: food delivery (2–3 stops, hot-food time limits: a different problem).
+- Field evaluation (M8) ready and tested on synthetic data; no Tunis rounds collected yet (no driver available) → stated as a limitation.
+## D28 — Round size benchmark (parcel couriers)
+- Grand Tunis, 8 random rounds per size in a 5 km sector, 2 min/stop, Tuesday 10:30, model travel times.
+- Planning time (whole API call): median 1.1 s (5 stops) to 1.7 s (50 stops), max 1.8 s.
+- Driving time saved vs "nearest next stop": 2–3% at 5–10 stops, 10% at 20, 14% at 30, 15% at 50 (~28 min/round median at 50).
+- OR-Tools 5 s instead of 1 s: ≤ 0.7% better → keep 1 s.
+- Confirms D27: value is for 20+ stop rounds. Limits: model times, random (not clustered) stops, driver heuristic simulated, 8 rounds/size.
