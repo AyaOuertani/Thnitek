@@ -72,3 +72,11 @@
 - Errors are not concentrated on short edges (<25 m: 22.8% MAPE; 50–100 m: 28.9%): they come from variation between ordinary urban streets that edge features do not explain → room for graph context, ~16 points above the ~8% noise floor.
 - Main metric: WAPE (time-weighted, matches route totals); MAPE and median APE also reported, always per class.
 - LightGBM stops at 77 iterations (overfits training neighbourhoods); GNN and LightGBM get the same tuning budget, decided on validation only.
+
+## D16 — GraphSAGE vs graph-free models (Porto test, spatial split)
+- Same architecture with/without message passing (64 hidden, 3 layers, residual + LayerNorm), same training budget, early stopping on validation WAPE, 3 seeds.
+- Test WAPE: GraphSAGE 22.8% (±0.25) vs MLP 24.5% (±0.12) vs LightGBM 24.3%; every GraphSAGE seed beats every MLP seed.
+- Gains by class: arterial 23.6→19.3%, collector 25.1→23.2%, motorway 10.8→9.1% (all seeds separated).
+- Local streets: 27.0% vs 27.6% — GraphSAGE better within each seed (−0.22, −0.28, −1.37 pts) but seed ranges overlap → no significant difference established.
+- Interpretation: corridor context (upstream/downstream segments) helps main roads; local-street variation is mostly not explained by OSM structure. Still far above the ~8% noise floor.
+- GraphSAGE chosen over GCN: inductive (applies to the unseen Tunis graph) and keeps a segment's own features separate from the neighbour mean.
